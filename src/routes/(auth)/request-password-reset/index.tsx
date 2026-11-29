@@ -4,6 +4,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { FieldGroup } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client";
 import { useAppForm } from "@/lib/form/hooks";
@@ -81,5 +90,32 @@ function RequestPasswordResetPage() {
     (state) => state.isSubmitting,
   );
 
-  return <div>Hello "/(auth)/request-password-reset/"!</div>;
+  return (
+    <div className="flex size-full flex-col items-center justify-center">
+      <Card className="w-full sm:max-w-sm">
+        {/* Form card's header */}
+        <CardHeader>
+          <CardTitle className="text-xl">Request password reset</CardTitle>
+          <CardDescription>
+            Enter your email below to request password reset.
+          </CardDescription>
+        </CardHeader>
+        {/* Form card's content */}
+        <CardContent>
+          {/* Form element */}
+          <form
+            id={requestPasswordResetForm.formId}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void requestPasswordResetForm.handleSubmit();
+            }}
+          >
+            <FieldGroup></FieldGroup>
+          </form>
+        </CardContent>
+        {/* Form card's footer */}
+        <CardFooter className="flex-col gap-y-2"></CardFooter>
+      </Card>
+    </div>
+  );
 }
