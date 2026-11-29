@@ -110,7 +110,24 @@ function RequestPasswordResetPage() {
               void requestPasswordResetForm.handleSubmit();
             }}
           >
-            <FieldGroup></FieldGroup>
+            <FieldGroup>
+              {/* Email field */}
+              <requestPasswordResetForm.AppField
+                name="email"
+                validators={{
+                  onChange: EmailSchema,
+                }}
+              >
+                {({ TextField }) => (
+                  <TextField
+                    placeholder="youremail@example.com"
+                    disabled={isSubmitting}
+                    label="Email"
+                    type="email"
+                  />
+                )}
+              </requestPasswordResetForm.AppField>
+            </FieldGroup>
           </form>
         </CardContent>
         {/* Form card's footer */}
