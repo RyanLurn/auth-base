@@ -1,4 +1,5 @@
 import { EmailSchema } from "@little-nebulae/zod-schemas";
+import { useSelector } from "@tanstack/react-form";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
@@ -62,6 +63,11 @@ function RequestPasswordResetPage() {
       }
     },
   });
+
+  const isSubmitting = useSelector(
+    requestPasswordResetForm.store,
+    (state) => state.isSubmitting,
+  );
 
   return <div>Hello "/(auth)/request-password-reset/"!</div>;
 }
