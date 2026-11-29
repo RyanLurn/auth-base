@@ -7,7 +7,7 @@ import { useFormContext } from "@/lib/form/contexts";
 
 interface SubmitButtonProps extends Except<
   ComponentProps<typeof Button>,
-  "disabled" | "form" | "type"
+  "form" | "type"
 > {
   submitText?: string;
   submittingText?: string;
@@ -16,6 +16,7 @@ interface SubmitButtonProps extends Except<
 export function SubmitButton({
   submitText = "Submit",
   submittingText = "Submitting...",
+  disabled,
   ...props
 }: SubmitButtonProps) {
   const formContext = useFormContext();
@@ -30,7 +31,7 @@ export function SubmitButton({
     >
       {({ isPristine, canSubmit, isSubmitting }) => (
         <Button
-          disabled={isPristine || !canSubmit || isSubmitting}
+          disabled={isPristine || !canSubmit || isSubmitting || disabled}
           form={formContext.formId}
           type="submit"
           {...props}

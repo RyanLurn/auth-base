@@ -131,7 +131,19 @@ function RequestPasswordResetPage() {
           </form>
         </CardContent>
         {/* Form card's footer */}
-        <CardFooter className="flex-col gap-y-2"></CardFooter>
+        <CardFooter className="flex-col gap-y-2">
+          {/* Submit button */}
+          <requestPasswordResetForm.AppForm>
+            <requestPasswordResetForm.SubmitButton
+              submittingText="Sending request..."
+              submitText={
+                cooldown > 0 ? `Resend request in ${cooldown}s` : "Request"
+              }
+              className="w-full"
+              disabled={cooldown > 0}
+            />
+          </requestPasswordResetForm.AppForm>
+        </CardFooter>
       </Card>
     </div>
   );
