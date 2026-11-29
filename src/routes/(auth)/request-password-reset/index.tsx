@@ -2,7 +2,10 @@ import { EmailSchema } from "@little-nebulae/zod-schemas";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
+import { toast } from "@/components/ui/toast";
+import { authClient } from "@/features/auth/client";
 import { useAppForm } from "@/lib/form/hooks";
+import { Route as RequestPasswordResetCallbackRoute } from "@/routes/(auth)/request-password-reset/callback";
 import { RedirectSearchParamSchema } from "@/utils/schemas/redirect";
 
 export const Route = createFileRoute("/(auth)/request-password-reset/")({
@@ -14,11 +17,33 @@ export const Route = createFileRoute("/(auth)/request-password-reset/")({
 });
 
 function RequestPasswordResetPage() {
-  const { email = "", redirect } = Route.useSearch();
+  const { email: emailSearchParam, redirect } = Route.useSearch();
 
   const requestPasswordResetForm = useAppForm({
-    defaultValues: { email },
+    defaultValues: { email: emailSearchParam ?? "" },
     validators: { onSubmit: z.object({ email: EmailSchema }) },
+    onSubmit: async ({ value }) => {
+      try {
+        // The onSubmit validator transforms email.
+        // However, TanStack Form doesn't use the output of validators for the value.
+        // So, we need to parse it again here to get the transformed email.
+        const email = EmailSchema.parse(value.email);
+
+        // Request password reset operation
+        const { error } = await authClient.requestPasswordReset({
+          email,
+          redirectTo: `${RequestPasswordResetCallbackRoute.to}?${new URLSearchParams(redirect ? { email, redirect } : { email })}`,
+        });
+      } catch {
+        // Handle catch-all error
+        toast.add({
+          type: "error",
+          title: "Failed to request password reset",
+          description:
+            "Something went wrong. Please try again later or contact support.",
+        });
+      }
+    },
   });
 
   return <div>Hello "/(auth)/request-password-reset/"!</div>;
