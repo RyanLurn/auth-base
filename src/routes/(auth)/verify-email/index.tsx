@@ -1,3 +1,4 @@
+import { EmailSchema } from "@little-nebulae/zod-schemas";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MailCheck, MailWarning } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,7 +24,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
 export const Route = createFileRoute("/(auth)/verify-email/")({
   validateSearch: z.object({
     ...RedirectSearchParamSchema.shape,
-    email: z.email().optional().catch(undefined),
+    email: EmailSchema.optional().catch(undefined),
     reason: z.enum(["sign-up", "sign-in"]).catch("sign-up"),
   }),
   component: VerifyEmailPage,
