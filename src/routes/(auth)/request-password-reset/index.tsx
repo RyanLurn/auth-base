@@ -44,6 +44,13 @@ function RequestPasswordResetPage() {
           });
           return;
         }
+
+        // Handle error cases
+        toast.add({
+          type: "error",
+          title: "Failed to request password reset",
+          description: error.message,
+        });
       } catch {
         // Handle catch-all error
         toast.add({
