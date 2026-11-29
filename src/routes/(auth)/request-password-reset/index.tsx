@@ -30,10 +30,20 @@ function RequestPasswordResetPage() {
         const email = EmailSchema.parse(value.email);
 
         // Request password reset operation
-        const { error } = await authClient.requestPasswordReset({
+        const { data, error } = await authClient.requestPasswordReset({
           email,
           redirectTo: `${RequestPasswordResetCallbackRoute.to}?${new URLSearchParams(redirect ? { email, redirect } : { email })}`,
         });
+
+        // Handle success case
+        if (data) {
+          toast.add({
+            type: "info",
+            title: "Request sent",
+            description: data.message,
+          });
+          return;
+        }
       } catch {
         // Handle catch-all error
         toast.add({
