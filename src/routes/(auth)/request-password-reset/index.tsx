@@ -1,6 +1,7 @@
 import { EmailSchema } from "@little-nebulae/zod-schemas";
 import { useSelector } from "@tanstack/react-form";
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { toast } from "@/components/ui/toast";
@@ -17,8 +18,18 @@ export const Route = createFileRoute("/(auth)/request-password-reset/")({
   component: RequestPasswordResetPage,
 });
 
+const RESEND_COOLDOWN_SECONDS = 30;
+
 function RequestPasswordResetPage() {
   const { email: emailSearchParam, redirect } = Route.useSearch();
+
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timeout = setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => clearTimeout(timeout);
+  }, [cooldown]);
 
   const requestPasswordResetForm = useAppForm({
     defaultValues: { email: emailSearchParam ?? "" },
@@ -43,6 +54,7 @@ function RequestPasswordResetPage() {
             title: "Request sent",
             description: data.message,
           });
+          setCooldown(RESEND_COOLDOWN_SECONDS);
           return;
         }
 
