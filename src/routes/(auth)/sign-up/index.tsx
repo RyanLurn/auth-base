@@ -46,7 +46,7 @@ function SignUpPage() {
     validators: {
       onSubmit: SignUpParamsSchema,
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: async ({ value, formApi }) => {
       try {
         // The SignUpParamsSchema transforms name and email.
         // However, TanStack Form doesn't use the output of validators for the value.
@@ -54,7 +54,7 @@ function SignUpPage() {
         const { name, email, password } = SignUpParamsSchema.parse(value);
 
         // Sign-up operation
-        const { data, error } = await authClient.signUp.email({
+        const { error } = await authClient.signUp.email({
           name,
           email,
           password,
@@ -62,11 +62,8 @@ function SignUpPage() {
         });
 
         // Handle success case
-        if (data) {
-          toast.add({
-            type: "success",
-            title: "Signed up successfully",
-          });
+        if (error === null) {
+          formApi.reset();
           await navigate({
             to: VerifyEmailRoute.to,
             search: { reason: "sign-up", email, redirect },
