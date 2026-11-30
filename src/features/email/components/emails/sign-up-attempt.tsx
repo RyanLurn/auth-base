@@ -11,7 +11,7 @@ import { Route as RequestPasswordResetRoute } from "@/routes/(auth)/request-pass
 import { Route as SignInRoute } from "@/routes/(auth)/sign-in";
 
 type SignUpAttemptProps = {
-  name?: string;
+  name: string;
   email: string;
 };
 
@@ -23,9 +23,9 @@ export default function SignUpAttempt({ name, email }: SignUpAttemptProps) {
     >
       <EmailHeading>Someone tried to sign up with your email</EmailHeading>
       <EmailText muted>
-        {name ? `Hi ${name}, we` : "We"} noticed an attempt to create a new{" "}
-        {APP_NAME} account using your email address. Since you already have an
-        account, nothing was created or changed.
+        Hi {name}, we noticed an attempt to create a new {APP_NAME} account
+        using your email address. Since you already have an account, nothing was
+        created or changed.
       </EmailText>
       <EmailText muted>
         If this was you, just sign in below. If you've forgotten your password,
