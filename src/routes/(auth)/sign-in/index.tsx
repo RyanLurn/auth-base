@@ -60,7 +60,7 @@ function SignInPage() {
         const { email, password, rememberMe } = SignInParamsSchema.parse(value);
 
         // Sign in operation
-        const { data, error } = await authClient.signIn.email({
+        const { error } = await authClient.signIn.email({
           email,
           password,
           rememberMe,
@@ -68,12 +68,8 @@ function SignInPage() {
         });
 
         // Handle success case
-        if (data) {
-          toast.add({
-            type: "success",
-            title: "Signed in successfully",
-            description: `Welcome back, ${data.user.name}.`,
-          });
+        if (error === null) {
+          formApi.reset();
           return;
         }
 
