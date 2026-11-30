@@ -11,11 +11,14 @@ interface SubmitButtonProps extends Except<
 > {
   submitText?: string;
   submittingText?: string;
+  /** Allow submitting while the form is still pristine (e.g. prefilled defaults). */
+  allowPristineSubmit?: boolean;
 }
 
 export function SubmitButton({
   submitText = "Submit",
   submittingText = "Submitting...",
+  allowPristineSubmit = false,
   disabled,
   ...props
 }: SubmitButtonProps) {
@@ -31,7 +34,12 @@ export function SubmitButton({
     >
       {({ isPristine, canSubmit, isSubmitting }) => (
         <Button
-          disabled={isPristine || !canSubmit || isSubmitting || disabled}
+          disabled={
+            (isPristine && !allowPristineSubmit) ||
+            !canSubmit ||
+            isSubmitting ||
+            disabled
+          }
           form={formContext.formId}
           type="submit"
           {...props}
