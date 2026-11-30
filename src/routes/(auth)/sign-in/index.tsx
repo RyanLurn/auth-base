@@ -13,7 +13,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { FieldGroup } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/features/auth/client";
 import { MIN_PASSWORD_LENGTH } from "@/features/auth/constants";
@@ -187,14 +193,48 @@ function SignInPage() {
                   onChange: PasswordSchema,
                 }}
               >
-                {({ TextField }) => (
-                  <TextField
-                    placeholder={"*".repeat(MIN_PASSWORD_LENGTH)}
-                    disabled={isSubmitting}
-                    label="Password"
-                    type="password"
-                  />
-                )}
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <div className="flex items-center">
+                        <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                        <signInForm.Subscribe
+                          selector={(state) =>
+                            state.fieldMeta.email?.isValid
+                              ? state.values.email
+                              : undefined
+                          }
+                        >
+                          {(email) => (
+                            <Link
+                              to="/request-password-reset"
+                              search={{ email, redirect }}
+                              className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                            >
+                              Forgot your password?
+                            </Link>
+                          )}
+                        </signInForm.Subscribe>
+                      </div>
+                      <Input
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                        name={field.name}
+                        id={field.name}
+                        disabled={isSubmitting}
+                        type="password"
+                        placeholder={"*".repeat(MIN_PASSWORD_LENGTH)}
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
               </signInForm.AppField>
               {/* Remember me checkbox */}
               <signInForm.AppField
