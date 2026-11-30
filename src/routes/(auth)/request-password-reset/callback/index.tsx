@@ -1,4 +1,4 @@
-import { NonEmptyStringSchema } from "@little-nebulae/zod-schemas";
+import { EmailSchema, NonEmptyStringSchema } from "@little-nebulae/zod-schemas";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { BASE_ERROR_CODES } from "better-auth";
 import { Link2Off } from "lucide-react";
@@ -20,10 +20,12 @@ export const Route = createFileRoute(
   validateSearch: z.xor([
     z.object({
       ...RedirectSearchParamSchema.shape,
+      email: EmailSchema.optional().catch(undefined),
       token: NonEmptyStringSchema,
     }),
     z.object({
       ...RedirectSearchParamSchema.shape,
+      email: EmailSchema.optional().catch(undefined),
       error: z.literal(BASE_ERROR_CODES.INVALID_TOKEN.code),
     }),
   ]),
@@ -37,7 +39,7 @@ export const Route = createFileRoute(
 });
 
 function RequestPasswordResetCallbackPage() {
-  const { redirect } = Route.useRouteContext();
+  const { email, redirect } = Route.useRouteContext();
 
   return (
     <div className="flex size-full items-center justify-center p-4">
@@ -56,7 +58,7 @@ function RequestPasswordResetCallbackPage() {
         <CardFooter className="flex-col gap-2">
           <Link
             to="/request-password-reset"
-            search={{ redirect }}
+            search={{ email, redirect }}
             className={buttonVariants({ className: "w-full" })}
           >
             Request a new link
