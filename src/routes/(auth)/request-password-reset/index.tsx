@@ -135,6 +135,7 @@ function RequestPasswordResetPage() {
           {/* Submit button */}
           <requestPasswordResetForm.AppForm>
             <requestPasswordResetForm.SubmitButton
+              allowPristineSubmit={!!emailSearchParam}
               submittingText="Sending request..."
               submitText={
                 cooldown > 0 ? `Resend request in ${cooldown}s` : "Request"
