@@ -1,6 +1,7 @@
 import { Link } from "react-email";
 
 import { APP_NAME } from "@/config/constants";
+import { env } from "@/config/env.server";
 import { EmailLayout } from "@/features/email/components/layout";
 import { EmailButton } from "@/features/email/components/ui/button";
 import { EmailHeading } from "@/features/email/components/ui/heading";
@@ -19,8 +20,8 @@ type SignUpAttemptProps = {
 
 export default function SignUpAttempt({
   name,
-  signInUrl = `${import.meta.env.BASE_URL}${SignInRoute.to}`,
-  requestPasswordResetUrl = `${import.meta.env.BASE_URL}${RequestPasswordResetRoute.to}`,
+  signInUrl = `${env.BETTER_AUTH_URL}${SignInRoute.to}`,
+  requestPasswordResetUrl = `${env.BETTER_AUTH_URL}${RequestPasswordResetRoute.to}`,
 }: SignUpAttemptProps) {
   return (
     <EmailLayout
