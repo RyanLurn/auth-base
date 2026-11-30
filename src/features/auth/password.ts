@@ -62,21 +62,29 @@ export async function verifyPassword({
   if (
     parts.length !== 6 ||
     parts[1] !== "argon2id" ||
-    parts[2] !== `v=${ARGON2_VERSION}`
+    parts[2] !== `v=${ARGON2_VERSION}` ||
+    parts[3] === undefined ||
+    parts[4] === undefined ||
+    parts[5] === undefined
   ) {
     return false;
   }
 
-  const match = /^m=(\d+),t=(\d+),p=(\d+)$/.exec(parts[3] as string);
-  if (!match) return false;
+  const match = /^m=(\d+),t=(\d+),p=(\d+)$/.exec(parts[3]);
+  if (!match) {
+    return false;
+  }
+  const [memory, passes, parallelism] = match.slice(1).map(Number);
+  if (
+    memory === undefined ||
+    passes === undefined ||
+    parallelism === undefined
+  ) {
+    return false;
+  }
 
-  const [memory, passes, parallelism] = match.slice(1).map(Number) as [
-    number,
-    number,
-    number,
-  ];
-  const salt = base64StringToBuffer(parts[4] as string);
-  const expected = base64StringToBuffer(parts[5] as string);
+  const salt = base64StringToBuffer(parts[4]);
+  const expected = base64StringToBuffer(parts[5]);
 
   try {
     const actual = await argon2Async("argon2id", {
