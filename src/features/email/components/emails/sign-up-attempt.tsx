@@ -12,9 +12,10 @@ import { Route as SignInRoute } from "@/routes/(auth)/sign-in";
 
 type SignUpAttemptProps = {
   name?: string;
+  email: string;
 };
 
-export default function SignUpAttempt({ name }: SignUpAttemptProps) {
+export default function SignUpAttempt({ name, email }: SignUpAttemptProps) {
   return (
     <EmailLayout
       preview={`Someone tried to sign up for ${APP_NAME} with your email`}
@@ -30,7 +31,7 @@ export default function SignUpAttempt({ name }: SignUpAttemptProps) {
         If this was you, just sign in below. If you've forgotten your password,
         you can{" "}
         <Link
-          href={`${env.BETTER_AUTH_URL}${RequestPasswordResetRoute.to}`}
+          href={`${env.BETTER_AUTH_URL}${RequestPasswordResetRoute.to}?${new URLSearchParams({ email })}`}
           className="dark:text-dark-foreground text-foreground underline"
         >
           reset it
@@ -52,4 +53,5 @@ export default function SignUpAttempt({ name }: SignUpAttemptProps) {
 
 SignUpAttempt.PreviewProps = {
   name: "Ada",
+  email: "ada@gmail.com",
 } satisfies SignUpAttemptProps;

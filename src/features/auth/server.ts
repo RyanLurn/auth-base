@@ -61,10 +61,11 @@ export const authServer = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     onExistingUserSignUp: async ({ user }) => {
+      const { name, email } = user;
       void sendEmail({
-        to: user.email,
+        to: email,
         subject: "Sign-up attempt with your email",
-        reactEmail: createElement(SignUpAttempt, { name: user.name }),
+        reactEmail: createElement(SignUpAttempt, { name, email }),
       }).then((value) => {
         if (value.provider === "resend") {
           const { result } = value;
