@@ -89,6 +89,7 @@ export const authServer = betterAuth({
     },
   },
   emailVerification: {
+    sendOnSignIn: true,
     autoSignInAfterVerification: true,
     expiresIn: EMAIL_VERIFICATION_EXPIRES_IN_MINUTES * 60,
     sendVerificationEmail: async ({ user, url }) => {

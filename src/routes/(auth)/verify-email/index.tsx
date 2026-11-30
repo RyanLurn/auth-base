@@ -53,10 +53,7 @@ function VerifyEmailPage() {
   const { email, reason, redirect } = Route.useSearch();
   const { icon: Icon, title, description } = copy[reason];
 
-  // After sign-up an email was just sent, so start the cooldown immediately.
-  const [cooldown, setCooldown] = useState(
-    reason === "sign-up" ? RESEND_COOLDOWN_SECONDS : 0,
-  );
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
   const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
