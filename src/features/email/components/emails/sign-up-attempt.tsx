@@ -12,17 +12,9 @@ import { Route as SignInRoute } from "@/routes/(auth)/sign-in";
 
 type SignUpAttemptProps = {
   name?: string;
-  /** Where the user can sign in to their existing account. */
-  signInUrl?: string;
-  /** Where the user can start a password reset. */
-  requestPasswordResetUrl?: string;
 };
 
-export default function SignUpAttempt({
-  name,
-  signInUrl = `${env.BETTER_AUTH_URL}${SignInRoute.to}`,
-  requestPasswordResetUrl = `${env.BETTER_AUTH_URL}${RequestPasswordResetRoute.to}`,
-}: SignUpAttemptProps) {
+export default function SignUpAttempt({ name }: SignUpAttemptProps) {
   return (
     <EmailLayout
       preview={`Someone tried to sign up for ${APP_NAME} with your email`}
@@ -38,14 +30,16 @@ export default function SignUpAttempt({
         If this was you, just sign in below. If you've forgotten your password,
         you can{" "}
         <Link
-          href={requestPasswordResetUrl}
+          href={`${env.BETTER_AUTH_URL}${RequestPasswordResetRoute.to}`}
           className="dark:text-dark-foreground text-foreground underline"
         >
           reset it
         </Link>
         .
       </EmailText>
-      <EmailButton href={signInUrl}>Sign in</EmailButton>
+      <EmailButton href={`${env.BETTER_AUTH_URL}${SignInRoute.to}`}>
+        Sign in
+      </EmailButton>
       <EmailSeparator />
       <EmailText muted>
         If it wasn't you, no action is needed. Your account and password are
@@ -58,6 +52,4 @@ export default function SignUpAttempt({
 
 SignUpAttempt.PreviewProps = {
   name: "Ada",
-  signInUrl: `${import.meta.env.BASE_URL}${SignInRoute.to}`,
-  requestPasswordResetUrl: `${import.meta.env.BASE_URL}${RequestPasswordResetRoute.to}`,
 } satisfies SignUpAttemptProps;
