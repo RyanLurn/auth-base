@@ -51,7 +51,7 @@ function ResetPasswordPage() {
           path: ["confirmPassword"],
         }),
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: async ({ value, formApi }) => {
       try {
         // Reset password operation
         const { error } = await authClient.resetPassword({
@@ -66,6 +66,7 @@ function ResetPasswordPage() {
             title: "Reset password successfully",
             description: "You can now use the new password to sign in.",
           });
+          formApi.reset();
           await navigate({
             to: SignInRoute.to,
             search: { redirect },
