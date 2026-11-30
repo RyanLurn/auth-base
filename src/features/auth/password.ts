@@ -1,4 +1,4 @@
-import { argon2, randomBytes } from "node:crypto";
+import { argon2, randomBytes, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 const argon2Async = promisify(argon2);
@@ -48,4 +48,51 @@ export async function hashPassword(password: string) {
     bufferToBase64String(salt),
     bufferToBase64String(hash),
   ].join("$");
+}
+
+export async function verifyPassword({
+  hash,
+  password,
+}: {
+  hash: string;
+  password: string;
+}): Promise<boolean> {
+  // "$argon2id$v=19$m=..,t=..,p=..$salt$hash" -> ["", "argon2id", "v=19", "m=..", "salt", "hash"]
+  const parts = hash.split("$");
+  if (
+    parts.length !== 6 ||
+    parts[1] !== "argon2id" ||
+    parts[2] !== `v=${ARGON2_VERSION}`
+  ) {
+    return false;
+  }
+
+  const match = /^m=(\d+),t=(\d+),p=(\d+)$/.exec(parts[3] as string);
+  if (!match) return false;
+
+  const [memory, passes, parallelism] = match.slice(1).map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const salt = base64StringToBuffer(parts[4] as string);
+  const expected = base64StringToBuffer(parts[5] as string);
+
+  try {
+    const actual = await argon2Async("argon2id", {
+      message: preparePassword(password),
+      nonce: salt,
+      parallelism,
+      tagLength: expected.length,
+      memory,
+      passes,
+    });
+
+    return (
+      actual.length === expected.length && timingSafeEqual(actual, expected)
+    );
+  } catch {
+    // Malformed/out-of-range params in a stored hash shouldn't crash login
+    return false;
+  }
 }
