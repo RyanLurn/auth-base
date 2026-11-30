@@ -23,6 +23,7 @@ import {
   SESSION_DATA_COOKIE_SUFFIX,
   SESSION_TOKEN_COOKIE_SUFFIX,
 } from "@/features/auth/constants";
+import { hashPassword, verifyPassword } from "@/features/auth/password";
 import ResetPassword from "@/features/email/components/emails/reset-password";
 import SignUpAttempt from "@/features/email/components/emails/sign-up-attempt";
 import VerifyEmail from "@/features/email/components/emails/verify-email";
@@ -83,6 +84,7 @@ export const authServer = betterAuth({
     },
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,
+    password: { hash: hashPassword, verify: verifyPassword },
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: RESET_PASSWORD_TOKEN_EXPIRES_IN_MINUTES,
     sendResetPassword: async ({ user, url }) => {
