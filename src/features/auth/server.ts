@@ -24,6 +24,7 @@ import {
   SESSION_TOKEN_COOKIE_SUFFIX,
 } from "@/features/auth/constants";
 import ResetPassword from "@/features/email/components/emails/reset-password";
+import SignUpAttempt from "@/features/email/components/emails/sign-up-attempt";
 import VerifyEmail from "@/features/email/components/emails/verify-email";
 import { sendEmail } from "@/features/email/operations/send";
 
@@ -59,6 +60,26 @@ export const authServer = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    onExistingUserSignUp: async ({ user }) => {
+      void sendEmail({
+        to: user.email,
+        subject: "Sign-up attempt with your email",
+        reactEmail: createElement(SignUpAttempt, { name: user.name }),
+      }).then((value) => {
+        if (value.provider === "resend") {
+          const { result } = value;
+          if (!result.success) {
+            console.error(result.error);
+          }
+          return;
+        }
+
+        const { result } = value;
+        if (!result.success) {
+          console.error(result.error);
+        }
+      });
+    },
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,
     revokeSessionsOnPasswordReset: true,
