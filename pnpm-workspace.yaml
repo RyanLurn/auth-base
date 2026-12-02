@@ -19,3 +19,10 @@ minimumReleaseAgeExclude:
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 1440
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-start":
+    skills: false
+  drizzle-kit:
+    skills: false
