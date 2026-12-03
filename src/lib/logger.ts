@@ -1,9 +1,10 @@
 import type { Log } from "@little-nebulae/log";
+import type { Except } from "type-fest";
 
-import { BaseLogger } from "@little-nebulae/log";
+import { generateLogId, LOG_LEVEL_ENUM } from "@little-nebulae/log";
 import { Logger as TsLogger } from "tslog";
 
-class Logger extends BaseLogger {
+class Logger {
   tsLogger: TsLogger<unknown>;
 
   constructor(
@@ -11,23 +12,56 @@ class Logger extends BaseLogger {
       type: import.meta.env.DEV ? "pretty" : "json",
     }),
   ) {
-    super();
     this.tsLogger = tsLogger;
   }
 
-  debug(log: Log<"debug">) {
+  debug(payload: Except<Log, "id" | "level">) {
+    const log = {
+      id: generateLogId(),
+      level: LOG_LEVEL_ENUM.DEBUG,
+      ...payload,
+    } satisfies Log;
+
     this.tsLogger.debug(log);
   }
-  info(log: Log<"info">) {
+
+  info(payload: Except<Log, "id" | "level">) {
+    const log = {
+      id: generateLogId(),
+      level: LOG_LEVEL_ENUM.INFO,
+      ...payload,
+    } satisfies Log;
+
     this.tsLogger.info(log);
   }
-  warn(log: Log<"warn">) {
+
+  warn(payload: Except<Log, "id" | "level">) {
+    const log = {
+      id: generateLogId(),
+      level: LOG_LEVEL_ENUM.WARN,
+      ...payload,
+    } satisfies Log;
+
     this.tsLogger.warn(log);
   }
-  error(log: Log<"error">) {
+
+  error(payload: Except<Log, "id" | "level">) {
+    const log = {
+      id: generateLogId(),
+      level: LOG_LEVEL_ENUM.ERROR,
+      ...payload,
+    } satisfies Log;
+
     this.tsLogger.error(log);
   }
-  fatal(log: Log<"fatal">) {
+
+  fatal(payload: Except<Log, "id" | "level">) {
+    const log = {
+      id: generateLogId(),
+      level: LOG_LEVEL_ENUM.FATAL,
+      ...payload,
+    } satisfies Log;
+
     this.tsLogger.fatal(log);
   }
 }
