@@ -4,11 +4,16 @@ import type { Except } from "type-fest";
 import { generateLogId, LOG_LEVEL_ENUM } from "@little-nebulae/log";
 import { Logger as TsLogger } from "tslog";
 
+import { env } from "@/config/env.server";
+
 class Logger {
   tsLogger: TsLogger<unknown>;
 
   constructor(
     tsLogger: TsLogger<unknown> = new TsLogger({
+      minLevel: import.meta.env.PROD
+        ? env.MIN_LOG_LEVEL_PROD
+        : env.MIN_LOG_LEVEL_DEV,
       type: import.meta.env.DEV ? "pretty" : "json",
     }),
   ) {

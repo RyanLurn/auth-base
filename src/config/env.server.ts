@@ -1,4 +1,5 @@
 import { EmailSchema, NonEmptyStringSchema } from "@little-nebulae/zod-schemas";
+import { LogLevel } from "tslog";
 import { z } from "zod";
 
 function BetterAuthSecretSchema<TVersion extends number>({
@@ -20,6 +21,8 @@ const EnvSchema = z.object({
   RESEND_API_KEY: z.templateLiteral(["re_", NonEmptyStringSchema]),
   ETHEREAL_USER: NonEmptyStringSchema.optional(),
   ETHEREAL_PASS: NonEmptyStringSchema.optional(),
+  MIN_LOG_LEVEL_DEV: z.enum(LogLevel).default(LogLevel.DEBUG),
+  MIN_LOG_LEVEL_PROD: z.enum(LogLevel).default(LogLevel.WARN),
 });
 
 export const env = EnvSchema.parse(process.env);
