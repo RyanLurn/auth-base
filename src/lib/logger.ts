@@ -20,51 +20,51 @@ class Logger {
     this.tsLogger = tsLogger;
   }
 
-  debug(payload: Except<Log, "id" | "level">) {
+  debug(logData: Except<Log, "id" | "level">) {
     const log = {
       id: generateLogId(),
       level: LOG_LEVEL_ENUM.DEBUG,
-      ...payload,
+      ...logData,
     } satisfies Log;
 
     this.tsLogger.debug(log);
   }
 
-  info(payload: Except<Log, "id" | "level">) {
+  info(logData: Except<Log, "id" | "level">) {
     const log = {
       id: generateLogId(),
       level: LOG_LEVEL_ENUM.INFO,
-      ...payload,
+      ...logData,
     } satisfies Log;
 
     this.tsLogger.info(log);
   }
 
-  warn(payload: Except<Log, "id" | "level">) {
+  warn(logData: Except<Log, "id" | "level">) {
     const log = {
       id: generateLogId(),
       level: LOG_LEVEL_ENUM.WARN,
-      ...payload,
+      ...logData,
     } satisfies Log;
 
     this.tsLogger.warn(log);
   }
 
-  error(payload: Except<Log, "id" | "level">) {
+  error(logData: Except<Log, "id" | "level">) {
     const log = {
       id: generateLogId(),
       level: LOG_LEVEL_ENUM.ERROR,
-      ...payload,
+      ...logData,
     } satisfies Log;
 
     this.tsLogger.error(log);
   }
 
-  fatal(payload: Except<Log, "id" | "level">) {
+  fatal(logData: Except<Log, "id" | "level">) {
     const log = {
       id: generateLogId(),
       level: LOG_LEVEL_ENUM.FATAL,
-      ...payload,
+      ...logData,
     } satisfies Log;
 
     this.tsLogger.fatal(log);
