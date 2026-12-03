@@ -9,7 +9,6 @@ import { getHeader } from "@little-nebulae/web-fetch";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { parseCookies } from "better-auth/cookies";
 
-import type { UnauthenticatedErrorMeta } from "@/features/auth/errors/unauthenticated";
 import type { AuthUser } from "@/features/auth/types";
 
 import {
@@ -24,36 +23,24 @@ export const serverGetAuthUser = createServerOnlyFn(
     headers,
   }: {
     headers: Headers;
-  }): DetailedAsyncResult<
-    AuthUser,
-    UnauthenticatedError | UnexpectedError<unknown, UnauthenticatedErrorMeta>
-  > => {
+  }): DetailedAsyncResult<AuthUser, UnauthenticatedError | UnexpectedError> => {
     const cookieHeader = getHeader({ headers, name: "cookie" });
     const cookieMap = parseCookies(cookieHeader ?? "");
-    const meta = {
-      hasSessionTokenCookie: cookieMap.has(SESSION_TOKEN_COOKIE),
-      hasSessionDataCookie: cookieMap.has(SESSION_DATA_COOKIE),
-    } satisfies UnauthenticatedErrorMeta;
 
     const sharedDetails = {
       name: "serverGetAuthUser",
       source: "src/features/auth/operations/server-get-user.ts",
-      input: meta,
+      input: {
+        hasSessionTokenCookie: cookieMap.has(SESSION_TOKEN_COOKIE),
+        hasSessionDataCookie: cookieMap.has(SESSION_DATA_COOKIE),
+      },
     };
-
-    const operation = "get user";
 
     try {
       const getSessionResult = await authServer.api.getSession({ headers });
 
       if (getSessionResult === null) {
-        const unauthenticatedError = new UnauthenticatedError({
-          message: composeErrorMessage({
-            operation,
-            reason: "empty or invalid session data",
-          }),
-          meta,
-        });
+        const unauthenticatedError = new UnauthenticatedError();
         return createDetailedFailure({
           error: unauthenticatedError,
           details: { ...sharedDetails, output: unauthenticatedError },
@@ -67,9 +54,9 @@ export const serverGetAuthUser = createServerOnlyFn(
       });
     } catch (error) {
       const unexpectedError = new UnexpectedError({
-        message: composeErrorMessage({ operation }),
+        message: composeErrorMessage({ operation: "get user data" }),
         cause: error,
-        meta,
+        meta: null,
       });
       return createDetailedFailure({
         error: unexpectedError,

@@ -1,29 +1,24 @@
-import { BaseError } from "@little-nebulae/error";
+import { BaseError, composeErrorMessage } from "@little-nebulae/error";
 
 import { UNAUTHENTICATED_ERROR_CODE } from "@/features/auth/constants";
 
 export type UnauthenticatedErrorCode = typeof UNAUTHENTICATED_ERROR_CODE;
 
-export type UnauthenticatedErrorMeta = {
-  hasSessionTokenCookie: boolean;
-  hasSessionDataCookie: boolean;
-};
-
 export class UnauthenticatedError extends BaseError<
   UnauthenticatedErrorCode,
-  "No valid session.",
-  UnauthenticatedErrorMeta
+  "No valid session."
 > {
   readonly name = "UnauthenticatedError";
   readonly code = UNAUTHENTICATED_ERROR_CODE;
 
-  constructor({
-    message,
-    meta,
-  }: {
-    message: string;
-    meta: UnauthenticatedErrorMeta;
-  }) {
-    super({ message, cause: "No valid session.", meta });
+  constructor() {
+    super({
+      message: composeErrorMessage({
+        operation: "authenticate user",
+        reason: "empty or invalid session data",
+      }),
+      cause: "No valid session.",
+      meta: null,
+    });
   }
 }
