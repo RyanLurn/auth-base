@@ -1,7 +1,10 @@
-import type { AsyncResult } from "@little-nebulae/result";
+import type { DetailedAsyncResult } from "@little-nebulae/detailed-result";
 
+import {
+  createDetailedFailure,
+  createDetailedSuccess,
+} from "@little-nebulae/detailed-result";
 import { composeErrorMessage, UnexpectedError } from "@little-nebulae/error";
-import { createFailure, createSuccess } from "@little-nebulae/result";
 import { getHeader } from "@little-nebulae/web-fetch";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { parseCookies } from "better-auth/cookies";
@@ -21,7 +24,7 @@ export const serverGetAuthUser = createServerOnlyFn(
     headers,
   }: {
     headers: Headers;
-  }): AsyncResult<
+  }): DetailedAsyncResult<
     AuthUser,
     UnauthenticatedError | UnexpectedError<unknown, UnauthenticatedErrorMeta>
   > => {
@@ -31,30 +34,47 @@ export const serverGetAuthUser = createServerOnlyFn(
       hasSessionTokenCookie: cookieMap.has(SESSION_TOKEN_COOKIE),
       hasSessionDataCookie: cookieMap.has(SESSION_DATA_COOKIE),
     } satisfies UnauthenticatedErrorMeta;
+
+    const sharedDetails = {
+      name: "serverGetAuthUser",
+      source: "src/features/auth/operations/server-get-user.ts",
+      input: meta,
+    };
+
     const operation = "get user";
 
     try {
       const getSessionResult = await authServer.api.getSession({ headers });
+
       if (getSessionResult === null) {
-        return createFailure(
-          new UnauthenticatedError({
-            message: composeErrorMessage({
-              operation,
-              reason: "empty or invalid session data",
-            }),
-            meta,
+        const unauthenticatedError = new UnauthenticatedError({
+          message: composeErrorMessage({
+            operation,
+            reason: "empty or invalid session data",
           }),
-        );
-      }
-      return createSuccess(getSessionResult.user);
-    } catch (error) {
-      return createFailure(
-        new UnexpectedError({
-          message: composeErrorMessage({ operation }),
-          cause: error,
           meta,
-        }),
-      );
+        });
+        return createDetailedFailure({
+          error: unauthenticatedError,
+          details: { ...sharedDetails, output: unauthenticatedError },
+        });
+      }
+
+      const data = getSessionResult.user;
+      return createDetailedSuccess({
+        data,
+        details: { ...sharedDetails, output: data },
+      });
+    } catch (error) {
+      const unexpectedError = new UnexpectedError({
+        message: composeErrorMessage({ operation }),
+        cause: error,
+        meta,
+      });
+      return createDetailedFailure({
+        error: unexpectedError,
+        details: { ...sharedDetails, output: unexpectedError },
+      });
     }
   },
 );
