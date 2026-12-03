@@ -1,9 +1,9 @@
 import type { Log } from "@little-nebulae/log";
 
-import { Logger } from "@little-nebulae/log";
+import { BaseLogger } from "@little-nebulae/log";
 import { Logger as TsLogger } from "tslog";
 
-class AppLogger extends Logger {
+class Logger extends BaseLogger {
   tsLogger: TsLogger<unknown>;
 
   constructor(
@@ -15,18 +15,21 @@ class AppLogger extends Logger {
     this.tsLogger = tsLogger;
   }
 
-  info(log: Log) {
+  debug(log: Log<"debug">) {
+    this.tsLogger.debug(log);
+  }
+  info(log: Log<"info">) {
     this.tsLogger.info(log);
   }
-  warn(log: Log) {
+  warn(log: Log<"warn">) {
     this.tsLogger.warn(log);
   }
-  error(log: Log) {
+  error(log: Log<"error">) {
     this.tsLogger.error(log);
   }
-  fatal(log: Log) {
+  fatal(log: Log<"fatal">) {
     this.tsLogger.fatal(log);
   }
 }
 
-export const logger = new AppLogger();
+export const logger = new Logger();
