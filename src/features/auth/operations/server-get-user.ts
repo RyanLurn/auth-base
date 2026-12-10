@@ -1,11 +1,12 @@
-import type { DetailedAsyncResult } from "@little-nebulae/detailed-result";
+import type { AsyncResult, ResultDetails } from "@little-nebulae/core";
 
 import {
-  createDetailedFailure,
-  createDetailedSuccess,
-} from "@little-nebulae/detailed-result";
-import { composeErrorMessage, UnexpectedError } from "@little-nebulae/error";
-import { getHeader } from "@little-nebulae/web-fetch";
+  composeErrorMessage,
+  createFailure,
+  createSuccess,
+  HTTP_HEADER_ENUM,
+  UnexpectedError,
+} from "@little-nebulae/core";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { parseCookies } from "better-auth/cookies";
 
@@ -23,45 +24,34 @@ export const serverGetAuthUser = createServerOnlyFn(
     headers,
   }: {
     headers: Headers;
-  }): DetailedAsyncResult<AuthUser, UnauthenticatedError | UnexpectedError> => {
-    const cookieHeader = getHeader({ headers, name: "cookie" });
+  }): AsyncResult<AuthUser, UnauthenticatedError | UnexpectedError> => {
+    const cookieHeader = headers.get(HTTP_HEADER_ENUM.COOKIE);
     const cookieMap = parseCookies(cookieHeader ?? "");
 
-    const sharedDetails = {
-      name: "serverGetAuthUser",
+    const details = {
       source: "src/features/auth/operations/server-get-user.ts",
       input: {
         hasSessionTokenCookie: cookieMap.has(SESSION_TOKEN_COOKIE),
         hasSessionDataCookie: cookieMap.has(SESSION_DATA_COOKIE),
       },
-    };
+    } satisfies ResultDetails;
 
     try {
       const getSessionResult = await authServer.api.getSession({ headers });
 
       if (getSessionResult === null) {
         const unauthenticatedError = new UnauthenticatedError();
-        return createDetailedFailure({
-          error: unauthenticatedError,
-          details: { ...sharedDetails, output: unauthenticatedError },
-        });
+        return createFailure({ error: unauthenticatedError, ...details });
       }
 
       const data = getSessionResult.user;
-      return createDetailedSuccess({
-        data,
-        details: { ...sharedDetails, output: data },
-      });
+      return createSuccess({ data, ...details });
     } catch (error) {
       const unexpectedError = new UnexpectedError({
         message: composeErrorMessage({ operation: "get user data" }),
         cause: error,
-        meta: null,
       });
-      return createDetailedFailure({
-        error: unexpectedError,
-        details: { ...sharedDetails, output: unexpectedError },
-      });
+      return createFailure({ error: unexpectedError, ...details });
     }
   },
 );
