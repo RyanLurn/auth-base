@@ -11,9 +11,11 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 
 import type { UnauthenticatedErrorCode } from "@/features/auth/errors/unauthenticated";
 import type { AuthUser } from "@/features/auth/types";
+import type { ShareableLogData } from "@/lib/logger";
 import type { DefaultFlatError } from "@/lib/result";
 
 import { serverGetAuthUser } from "@/features/auth/operations/server-get-user";
+import { logger } from "@/lib/logger";
 import { defaultJsonFailure } from "@/lib/result";
 import { superjsonCodec } from "@/lib/superjson";
 
@@ -22,6 +24,17 @@ export const getAuthUser = createServerFn().handler(
     SuperJSONResultOf<AuthUser>,
     FlatError<UnauthenticatedErrorCode> | DefaultFlatError
   > => {
+    const sharedLogData = {
+      name: "getAuthUser",
+      context: {
+        who: "A client",
+        didWhat: "requests user data",
+        atWhen: Date.now(),
+      },
+      source: "src/features/auth/operations/get-user.ts",
+      input: "Request's headers",
+    } satisfies ShareableLogData;
+
     const headers = getRequestHeaders();
     const getUserResult = await serverGetAuthUser({ headers });
     if (getUserResult.success) {
@@ -29,8 +42,21 @@ export const getAuthUser = createServerFn().handler(
         input: getUserResult.data,
       });
       if (encodeResult.success) {
-        return createEncodedSuccess(encodeResult.data);
+        const encodedData = encodeResult.data;
+        logger.info({
+          ...sharedLogData,
+          output: encodedData,
+          children: {
+            type: "sequential",
+            list: [getUserResult.details],
+          },
+        });
+        return createEncodedSuccess(encodedData);
       }
+      logger.error({
+        ...sharedLogData,
+        output: 
+      })
       return defaultJsonFailure;
     }
 
